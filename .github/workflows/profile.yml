@@ -1,0 +1,99 @@
+name: Profile field notes
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/profile.yml']
+  schedule:
+    - cron: '17 1 * * *'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render public profile
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          from pathlib import Path
+          from math import sin,exp
+          import json,os,urllib.request as web
+          u=os.environ['GITHUB_REPOSITORY_OWNER']
+          repos=[]
+          for page in range(1,1000):
+              req=web.Request(f'https://api.github.com/users/{u}/repos?type=owner&sort=pushed&per_page=100&page={page}',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})
+              data=json.load(web.urlopen(req,timeout=30))
+              repos.extend(r for r in data if not r['private'] and r['name'].lower()!=u.lower())
+              if len(data)<100: break
+          orange='#ff581c'
+          def svg(file,h,body):
+              Path(file+'.svg').write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {h}" width="1200" height="{h}" fill="white" font-family="Arial, sans-serif">
+          <style>@keyframes lift{{50%{{transform:translateY(-7px)}}}}@keyframes flick{{50%{{transform:rotate(24deg)}}}}@keyframes flow{{to{{stroke-dashoffset:-120}}}}@media(prefers-reduced-motion:no-preference){{.sun{{animation:lift 7s ease-in-out infinite}}.tail{{animation:flick 3s ease-in-out infinite}}.signal{{animation:flow 3s linear infinite}}}}</style>{body}</svg>''')
+          def label(x,y,size,s,bold=400,color='white',font='Arial,sans-serif'):
+              return f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" font-weight="{bold}" fill="{color}">{s}</text>'
+          mono='Consolas,monospace'
+          cat='''<g stroke="#08090b" stroke-width="2.5" stroke-linejoin="miter"><path class="tail" d="M-5 -3H-17V-7H-21V-17H-15V-10H-5Z"/><path d="M-10 0V-17H-6V-24H-10V-40H-6V-36H-3V-33H4V-36H7V-40H10V-24H6V-17H10V0Z"/></g>'''
+          hero='''<defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".9" fill="#51565e"/></pattern></defs><rect width="1200" height="312" rx="12" fill="#08090c"/><rect width="1200" height="312" fill="url(#dots)"/><circle class="sun" cx="984" cy="153" r="112" fill="#ff5019"/>'''
+          def ridge(x,z):
+              return 302-155*exp(-((x-1190+z*1.3)/190)**2)-50*exp(-((x-852-z)/105)**2)-28*sin(x/46+z/18)-9*sin(x/17+z/12)-4*sin(x/6+z/9)+z*1.43
+          for z in range(0,155,5):
+              pts=[(x,ridge(x,z)) for x in range(260,1210,6)]
+              d=' '.join(f'{x},{y:.1f}' for x,y in pts)
+              mesh=' '.join(f'M{x},{y:.1f}L{x-6},{ridge(x-6,z-5):.1f}' for x,y in pts[::2]) if z else ''
+              hero+=f'<g stroke="#d4d7dc" stroke-width=".8"><path fill="#08090c" d="M{d}V600H260Z"/><path fill="none" d="{mesh}"/></g>'
+          x=min(range(860,960,6),key=lambda i:ridge(i,0))
+          hero+=f'<g transform="translate({x} {min(ridge(x,z) for z in range(0,155,5))+3}) scale(1.14)">{cat}</g>'
+          hero+='''<path stroke="white" stroke-width="2" fill="none" d="M10 28V10H28M1172 10H1190V28M10 284V302H28M1172 302H1190V284M1080 31H1170M1090 25V37M1110 27V35M1130 25V37M1150 27V35M1170 25V37"/><path stroke="#ff581c" stroke-width="3" d="M37 48H63M50 35V61"/><circle cx="50" cy="48" r="8" stroke="#ff581c" fill="none" stroke-width="2"/><path stroke="white" stroke-width="6" d="M40 280l10 -12m3 12l10 -12m3 12l10 -12"/>'''
+          hero+=label(79,55,19,'FIELD NOTES   /   001',600,'white',mono)+label(35,151,76,'Mokshith Reddy',900)+label(39,200,34,'Computer Science • AI &amp; ML',700)+label(39,238,29,'SRM IST, Kattankulathur',400,'#ddd',mono)
+          svg('field',312,hero)
+          cards=''
+          for i,(title,a,b) in enumerate([('Questline','Learning roadmaps built','with a friend.'),('Retrieval research','Exploring faster','retrieval for LLMs.')]):
+              cards+=f'<g transform="translate({610*i} 1)"><rect x="1" width="588" height="164" rx="10" fill="#090b0e" stroke="#9298a1" stroke-width="2"/>'
+              cards+=label(22,52,30,f'0{i+1}',700,orange,mono)+label(72,52,30,'/ '+title,700)+label(23,93,21,a,400,'white',mono)+label(23,124,21,b,400,'white',mono)
+              if not i:
+                  d='M345 103H415L455 64H550M415 103L450 135H503'
+                  nodes=[(345,103),(415,103),(455,64),(550,64),(450,135),(503,135)]
+                  cards+=f'<g transform="translate(345 97) scale(.8)">{cat}</g><path stroke="white" stroke-width="2" d="M550 64V20"/><path fill="{orange}" d="M551 20l25 10 -25 10Z"/>'
+              else:
+                  d='M353 95H392L430 42H493L546 21M493 42L546 63M392 95H457M392 95L430 134H493L546 105M493 134L546 146'
+                  nodes=[(353,95),(430,42),(493,42),(546,21),(546,63),(457,95),(430,134),(493,134),(546,105),(546,146)]
+              cards+=f'<path d="{d}" stroke="white" stroke-width="2" fill="none"/><path class="signal" d="{d}" stroke="{orange}" stroke-width="3" stroke-dasharray="48 72" fill="none"/>'
+              for j,(x,y) in enumerate(nodes):
+                  fill=orange if i and j in (0,3,5,9) else '#090b0e'
+                  cards+=f'<circle cx="{x}" cy="{y}" r="7" fill="{fill}" stroke="white" stroke-width="2"/>'
+              cards+='</g>'
+          svg('projects',166,cards)
+          tools=''
+          for x,w,name,icon in [(1,150,'C','C'),(180,247,'Python','Py'),(456,170,'Git','⑂'),(655,225,'GitHub','GH'),(909,290,'VS Code','&lt;/&gt;')]:
+              tools+=f'<rect x="{x}" y="1" width="{w}" height="74" rx="9" stroke="#9298a1" stroke-width="2" fill="#090b0e"/><circle cx="{x+40}" cy="38" r="22"/>'+label(x+40-len({'VS Code':'</>'}.get(name,icon))*6,45,19,icon,700,'#090b0e',mono)+label(x+80,48,29,name,600,'white',mono)
+          svg('tools',76,tools)
+          md='''<img width="100%" src="field.svg" alt="Mokshith Reddy · Computer Science, AI and ML · SRM IST, Kattankulathur">
+          
+          ## Currently building
+          
+          <img width="100%" src="projects.svg" alt="Questline — learning roadmaps built with a friend. Retrieval research — exploring faster retrieval for LLMs.">
+          
+          ## Tools I use
+          
+          <img width="100%" src="tools.svg" alt="C, Python, Git, GitHub and VS Code">
+          
+          ## Public repositories
+          
+          '''
+          md+=f"**{len(repos)} projects**　 /　 **{sum(r['stargazers_count'] for r in repos)} stars**　 /　 **{sum(r['forks_count'] for r in repos)} forks**\n\n"
+          md+='| Repository | Primary language | Stars | Forks | Last push (UTC) |\n|:--|:--|--:|--:|:--|\n'
+          for r in repos:
+              tag=' · fork' if r['fork'] else ''
+              md+=f"| [{r['name']}]({r['html_url']}){tag} | {r['language'] or '—'} | {r['stargazers_count']} | {r['forks_count']} | {(r['pushed_at'] or '')[:10]} |\n"
+          Path('README.md').write_text(md)
+      - name: Publish changed profile assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md field.svg projects.svg tools.svg
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh profile and public repository stats'
+            git push
+          fi
