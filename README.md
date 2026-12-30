@@ -1,16 +1,20 @@
-## Hi there 👋
+<img width="100%" src="field.svg" alt="Mokshith Reddy · Computer Science, AI and ML · SRM IST, Kattankulathur">
 
-<!--
-**MokshithReddy15/MokshithReddy15** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+## Currently building
 
-Here are some ideas to get you started:
+<img width="100%" src="projects.svg" alt="Questline — learning roadmaps built with a friend. Retrieval research — exploring faster retrieval for LLMs.">
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Tools I use
+
+<img width="100%" src="tools.svg" alt="C, Python, Git, GitHub and VS Code">
+
+## Public repositories
+
+**4 projects** / **3 stars** / **0 forks**
+
+| Repository | Primary language | Stars | Forks | Updated (UTC) |
+|:--|:--|--:|--:|:--|
+| [QuestLine](https://github.com/MokshithReddy15/QuestLine) · fork | TypeScript | 1 | 0 | 2026-12-16 |
+| [hybrid-graph-rag](https://github.com/MokshithReddy15/hybrid-graph-rag) | Python | 1 | 0 | 2026-12-06 |
+| [FinPilot-Desktop](https://github.com/MokshithReddy15/FinPilot-Desktop) | Python | 1 | 0 | 2026-11-15 |
+| [STEP-SEMISTER-3](https://github.com/MokshithReddy15/STEP-SEMISTER-3) | — | 0 | 0 | 2026-09-15 |
