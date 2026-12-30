@@ -10,9 +10,9 @@
 
 ## Public repositories
 
-**4 projects** / **3 stars** / **0 forks**
+**4 projects**　 /　 **3 stars**　 /　 **0 forks**
 
-| Repository | Primary language | Stars | Forks | Updated (UTC) |
+| Repository | Primary language | Stars | Forks | Last push (UTC) |
 |:--|:--|--:|--:|:--|
 | [QuestLine](https://github.com/MokshithReddy15/QuestLine) · fork | TypeScript | 1 | 0 | 2026-12-16 |
 | [hybrid-graph-rag](https://github.com/MokshithReddy15/hybrid-graph-rag) | Python | 1 | 0 | 2026-12-06 |
